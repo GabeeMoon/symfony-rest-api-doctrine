@@ -9,7 +9,7 @@ for every day, running for real and covered by tests.
 
 ## Stack
 
-- PHP 8.3+ and Symfony 7
+- PHP 8.4+ and Symfony 7
 - Doctrine ORM with migrations
 - Symfony Validator with DTO input
 - PHPUnit unit and API integration tests
