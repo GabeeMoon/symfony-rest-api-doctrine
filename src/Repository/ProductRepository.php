@@ -14,8 +14,11 @@ class ProductRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('p')->join('p.category', 'c')->addSelect('c');
         if ($search !== null && $search !== '') {
-            $qb->andWhere('LOWER(p.name) LIKE :search OR LOWER(p.sku) LIKE :search')
-               ->setParameter('search', '%' . mb_strtolower($search) . '%');
+            // Escape LIKE wildcards so a user searching for "%" or "_" matches
+            // those characters literally instead of matching every product.
+            $escaped = addcslashes(mb_strtolower($search), '\\%_');
+            $qb->andWhere("LOWER(p.name) LIKE :search ESCAPE '\\' OR LOWER(p.sku) LIKE :search ESCAPE '\\'")
+               ->setParameter('search', '%' . $escaped . '%');
         }
         if ($categorySlug !== null && $categorySlug !== '') {
             $qb->andWhere('c.slug = :slug')->setParameter('slug', $categorySlug);

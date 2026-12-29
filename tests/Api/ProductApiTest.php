@@ -56,6 +56,17 @@ final class ProductApiTest extends WebTestCase
         self::assertSame(1, $body['meta']['total']);
     }
 
+    public function testSearchTreatsLikeWildcardsLiterally(): void
+    {
+        // "%" and "_" are LIKE wildcards: unescaped, each would match all
+        // three seeded products instead of none.
+        foreach (['%25', '_', 'MON%25'] as $term) {
+            [$status, $body] = $this->json('GET', '/api/products?search=' . $term);
+            self::assertSame(200, $status);
+            self::assertSame(0, $body['meta']['total'], 'Search term ' . $term . ' must be matched literally.');
+        }
+    }
+
     public function testCreateProductReturns201(): void
     {
         $catId = $this->em->getRepository(Category::class)->findOneBy(['slug' => 'monitors'])->getId();
